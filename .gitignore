@@ -1,0 +1,6 @@
+# HotMobile'27 raw measurement data
+/hotmobile-5g-midband/dataset/raw/
+/hotmobile-5g-midband/dataset/raw.zip
+
+# macOS metadata
+.DS_Store

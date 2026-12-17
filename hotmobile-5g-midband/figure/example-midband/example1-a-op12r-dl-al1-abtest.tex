@@ -1,0 +1,359 @@
+  % Version: 1.0  2017-03-08 init version
+% Note: to use package fontspec,
+% use XeLaTeX to compile
+
+% v2: backup on 02/10/2025
+% v3: chunyi, 02/10/2025, revised for submission 
+
+
+\documentclass{article}
+\usepackage{siunitx}
+% \usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+%\usepackage{verbatim}
+%\usepackage{sansmath}
+\usepackage{blindtext}
+\usepackage[active,tightpage]{preview}
+%\usepgfplotslibrary{statistics}
+\PreviewEnvironment{tikzpicture}
+\setlength\PreviewBorder{1pt}
+\usetikzlibrary{patterns}
+%\usetikzlibrary{pgfplots.statistics}
+\usetikzlibrary{plotmarks}
+
+\pgfplotsset{compat=newest}
+
+%\usepackage{fontspec}
+%\setmainfont[
+%BoldFont={Arial Bold},
+%ItalicFont={Arial Italic},
+%BoldItalicFont={Arial Bold Italic}
+%]{Arial}
+
+
+\makeatletter
+\pgfplotsset{
+my filter/.style args={every#1between#2and#3}{%
+/pgfplots/x filter/.append code={%
+\ifnum\coordindex<#2%
+  % Nothing
+\else% Did we pass #3?
+  \ifnum\coordindex>#3%
+    %Nothing
+  \else% Ok filter is on, don't disturb \pgfmathresult for convenience
+    \pgfmathsetmacro\temp{int(mod(\coordindex,#1))}%
+    \ifnum0=\temp\relax% Are we on the nth point?
+      % Yes do nothing let it pass
+    \else% discard it
+      \let\pgfmathresult\pgfutil@empty
+    \fi%
+  \fi%
+\fi%
+}}}
+\makeatother
+
+\pgfplotsset{xtick style={draw=none}}
+
+\usepgfplotslibrary{statistics}
+\makeatletter
+\pgfplotsset{
+	boxplot prepared from table/.code={
+		\def\tikz@plot@handler{\pgfplotsplothandlerboxplotprepared}%
+		\pgfplotsset{
+			/pgfplots/boxplot prepared from table/.cd,
+			#1,
+		}
+	},
+	/pgfplots/boxplot prepared from table/.cd,
+	table/.code={\pgfplotstablecopy{#1}\to\boxplot@datatable},
+	row/.initial=0,
+	make style readable from table/.style={
+		#1/.code={
+			\pgfplotstablegetelem{\pgfkeysvalueof{/pgfplots/boxplot prepared from table/row}}{##1}\of\boxplot@datatable
+			\pgfplotsset{boxplot/#1/.expand once={\pgfplotsretval}}
+		}
+	},
+make style readable from table=draw position,
+	make style readable from table=lower whisker,
+	make style readable from table=upper whisker,
+	make style readable from table=lower quartile,
+	make style readable from table=upper quartile,
+	make style readable from table=median,
+	make style readable from table=lower notch,
+	make style readable from table=upper notch
+}
+\makeatother
+
+\makeatletter
+\pgfplotsset{% basis: example on p. 262 of the pgfplots manual
+	/pgfplots/area legend/.style={
+		/pgfplots/legend image code/.code={
+			\draw[#1] (0cm,0.15em) rectangle (0.6*\pgfplotbarwidth,-0.15em);
+		}, },
+}
+\makeatother
+
+%\definecolor{myred}{RGB}{202,0,32}
+%\definecolor{myorange}{RGB}{244,165,130}
+%\definecolor{myviolet}{RGB}{194,165,207}
+%\definecolor{mycyan}{RGB}{146,197,222}
+%\definecolor{myblue}{RGB}{5,113,176}
+%\definecolor{mygreen}{RGB}{127,191,123}
+%\definecolor{mytile}{RGB}{27,120,55}
+%\definecolor{myblack}{RGB}{60,60,60}
+% \definecolor{palette3}{RGB}{247,247,247}
+
+\definecolor{cs2red}{HTML}{c82423}
+\definecolor{cs2pink}{HTML}{ff8884}
+\definecolor{cs2orange}{HTML}{f8ac8c}
+\definecolor{cs2blue}{HTML}{2878b5}
+\definecolor{cs2bluelight}{HTML}{9ac9db}
+
+
+\definecolor{myred}{HTML}{c82423}%C00000}
+\definecolor{mypurple}{HTML}{7030A0}
+\definecolor{myblue}{HTML}{0070C0}
+\definecolor{myblue2}{HTML}{0431FF}
+\definecolor{myblue0}{HTML}{2878b5}%{0000FF}
+\definecolor{mygreen}{HTML}{00B050}
+\definecolor{mygray}{HTML}{A6A6A6}
+
+
+
+\begin{document}
+
+\pgfplotstableread[col sep = comma]{rat_thput_trace_mperf_any_OnePlus_CPH2611_att_20251015-112814_a-op12r-dl-al1-all-16.csv}\tablethputa
+\pgfplotstableread[col sep = comma]{rat_thput_trace_mperf_any_OnePlus_CPH2611_att_20251015-114708_a-op12r-dl-al1-5gl-16.csv}\tablethputb
+
+\pgfplotstableread[col sep = comma]{binned_rat_thput_trace_mperf_any_OnePlus_CPH2611_att_20251015-112814_a-op12r-dl-al1-all-16_1s.csv}\tablethputaones
+\pgfplotstableread[col sep = comma]{binned_rat_thput_trace_mperf_any_OnePlus_CPH2611_att_20251015-114708_a-op12r-dl-al1-5gl-16_1s.csv}\tablethputbones
+%\pgfplotstableread[col sep = comma]{example_1_rss_data_t-uldl-both-campus-3_lte.csv}\tablethputlte
+%\pgfplotstableread[col sep = comma]{example_1_rss_data_t-uldl-both-campus-3_idle.csv}\tablethputidle
+
+
+\begin{tikzpicture}
+%\pgfkeys{
+%	/pgf/number format/precision=2, 
+%	/pgf/number format/fixed zerofill=true,
+%	/pgf/number format/fixed
+%}
+
+\begin{axis}[
+    % my filter=every 100 between 0 and 18000,
+    % ybar,
+    %name=plot1,
+   % clip=false,
+    boxplot/draw direction=y,
+%    grid style={line width=.1pt, draw=gray!10},
+%    major grid style={line width=.3pt,draw=gray!50},
+    %	grid style={line width=.1pt, draw=gray!10},major grid style={line width=.2pt,draw=gray!50},
+	grid=both,
+	grid style={thin, draw=gray!10},
+	major grid style={line width=.3pt,,draw=gray!80},
+	minor x tick num={5},
+	minor y tick num={3},
+	minor tick length=0pt,
+   %grid=major,
+   %minor tick num= 2,
+   %xmajorgrids={true},
+    %box plot width=0.5em,
+    %axis y,
+    %axis y line*=left,
+    %axis x line*=middle,
+    %y dir=reverse,
+    % box plot width=0.5em,
+    %axis y line*=left,
+    %axis x line*=top, %middle,
+    width   = 7.5 cm,
+    height  = 2.5 cm,% 1.5 cm
+    % w:h: 14cm vs 4cm (single column
+    % w:h: 7cm vs 4cm (1/2 column)
+% example 1
+%    ymax    = 240,
+%    ymin    = -240,
+	xmin=0,
+	xmax=250,	
+%    ytick={0, 100, 200},
+%    yticklabels={0,100, 200},
+  	 ymax= 300,
+   	ymin= 0,	
+%    ytick={0, 200, 400},
+%    yticklabels={0, 200,400},
+    ytick align = inside, %outside,
+%    ytick={0, 50, 100, 150, 200, 250, 300, 350},
+%    yticklabels={0, 50, 100, 150, 200, 250, 300, 350},
+    ytick={0, 100, 200, 300},
+    yticklabels={0, 100, 200, 300},
+   	 xtick pos=left,
+%	 xtick={0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300}, % manually adjust xtick
+%	  xticklabels={0s, 30s, 60s, 90s, 120s, 150s, 180s, 210s, 240s, 270s, 300s}, % manually adjust xtick
+	 xtick={0,  60, 120,  180, 240}, % manually adjust xtick
+%	  xticklabels={0s,  60s, 120s,  180s, 240s,  300s, 360s, 420s, 480s, 540s, 600s}, % manually adjust xtick
+	 % xtick={0,  120,  240,  360, 480, 600}, % manually adjust xtick
+	  %xticklabels={0s,  120s,  240s,  360s, 480s, 600s}, % manually adjust xtick
+	 xticklabels={0s, 60s, 120s, 180s, 240s}, % manually adjust xtick
+	 %xticklabels ={0s, 60s, 120s, 180s, 240s, 300s},
+	 x grid on,
+    scale only axis = true,
+    xtick align = outside,
+    %inside,
+    tick label style={/pgf/number format/assume math mode=true},
+    xticklabel style = {
+    	%font=\normalsize,
+	yshift = 7 pt,
+        xshift =  3 pt,
+    },
+    yticklabel style = {
+    %font=\normalsize,
+   	yshift =  0 pt,
+        xshift =  3 pt,
+    },
+    %xticklabel style={yshift=3ex, anchor=south},
+    %xticklabels={},
+    % % xticklabel pos=right,
+    % xtick pos = left,
+    % ytick pos = left,
+    % % yticklabel pos=right,
+    % % enlargelimits=0.15,
+    ylabel={DL Speed (Mbps)},
+    ylabel style={
+        %font=\small,
+        align=center,
+        %textwidth=2cm,
+        yshift =  -7pt,
+        %xshift =  -5pt,
+    },
+    % xlabel={Location in static tests},
+%    xlabel style={
+%        font=\normalsize,
+%        at={(axis description cs:0.5,-0.1)},
+%        anchor=north,
+%        xshift = 0 pt,
+%    },
+    legend style={
+	 %at      = {(-0.05, 1.2)},
+	 at      = {(-0.0, 1.03)},
+%        legend entries = {Default runs, Customized runs},
+       % font    = \small, % \normalsize,
+        %fill    = white,
+        fill=none,
+        draw    = none,
+        %inner sep=3pt,
+        %text width=35mm,
+        nodes={scale=0.95, transform shape},
+        column sep=-0.5mm,
+	anchor  = north west,
+        legend cell align   = right,
+        legend columns      = 2,
+    },
+%clip=false
+    ]
+		
+	\addplot[
+	%only marks,
+	%smooth,
+	%every mark/.append style={solid,fill=white},
+	% mark=star,
+	%mark=none,
+	%mark size=1pt,
+	color       =myred,%black,
+	%mygray, 
+	%myblue0,
+	% draw opacity=0.7,
+	line width  = 1.25pt, 
+	% 0.5pt,
+	% line cap    = round,
+	% line join   = round,
+	%each nth point={1},
+	%draw = red,
+	%fill = red,
+	%black, 
+	%fill opacity=0.25,
+	]
+	%table[x=time_delta,y=actual_speed]      from \tablethput;
+	table[x=time_delta,y=dl_total_mbps]     from \tablethputaones;
+	
+	\addplot[
+	%only marks,
+	%smooth,
+	%every mark/.append style={solid,fill=white},
+	% mark=star,
+	%mark=none,
+	%mark size=1pt,
+	color       =myblue,%black,
+	%mygray, 
+	%myblue0,
+	% draw opacity=0.7,
+	densely dotted,
+	line width  =1 pt, 
+	% 0.5pt,
+	% line cap    = round,
+	% line join   = round,
+	%each nth point={1},
+	%draw = red,
+	%fill = red,
+	%black, 
+	%fill opacity=0.25,
+	]
+	%table[x=time_delta,y=actual_speed]      from \tablethput;
+	table[x=time_delta,y=dl_total_mbps]     from \tablethputbones;
+	
+	\legend{default {\small (w/ 5G Mid)}, what-if {\small (w/o 5G Mid)}}
+	
+	\addplot[
+	%only marks,
+	%smooth,
+	%every mark/.append style={solid,fill=white},
+	% mark=star,
+	%mark=none,
+	%mark size=1pt,
+	color       =myred,%black,
+	opacity = 0.5,
+	%mygray, 
+	%myblue0,
+	% draw opacity=0.7,
+	line width  = 0.5pt, 
+	% 0.5pt,
+	% line cap    = round,
+	% line join   = round,
+	%each nth point={1},
+	%draw = red,
+	%fill = red,
+	%black, 
+	%fill opacity=0.25,
+	]
+	%table[x=time_delta,y=actual_speed]      from \tablethput;
+	table[x=time_delta,y=dl_total_mbps]     from \tablethputa;
+	
+	\addplot[
+	%only marks,
+	%smooth,
+	%every mark/.append style={solid,fill=white},
+	% mark=star,
+	%mark=none,
+	%mark size=1pt,
+	color       =myblue,%black,
+	opacity = 0.5,
+	%mygray, 
+	%myblue0,
+	% draw opacity=0.7,
+	line width  = 0.5pt, 
+	% 0.5pt,
+	% line cap    = round,
+	% line join   = round,
+	%each nth point={1},
+	%draw = red,
+	%fill = red,
+	%black, 
+	%fill opacity=0.25,
+	]
+	%table[x=time_delta,y=actual_speed]      from \tablethput;
+	table[x=time_delta,y=dl_total_mbps]     from \tablethputb;
+
+\end{axis}
+
+\end{tikzpicture}
+
+
+\end{document}

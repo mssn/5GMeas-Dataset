@@ -1,0 +1,407 @@
+% REVISED FOR MSSN@PURDUE 
+% Date: 02/2024
+% 
+% Note: to use package fontspec,
+% use XeLaTeX to compile
+
+% v7: by YB & JQ
+% 2024/02/20, updated by Chunyi
+
+%\documentclass{standalone}
+\documentclass{article}
+\usepackage{siunitx}
+% \usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+%\usepackage{verbatim}
+\usepackage{tikz}
+\usepackage{helvet,etoolbox}
+%\usepackage{sansmath}
+\usepackage[active,tightpage]{preview}
+\PreviewEnvironment{tikzpicture}
+\setlength\PreviewBorder{1pt}
+\usetikzlibrary{patterns}
+\usetikzlibrary{pgfplots.statistics}
+
+\pgfplotsset{compat=newest}
+
+
+% Nice color sets, see see http://colorbrewer2.org/	
+\usepgfplotslibrary{colorbrewer}
+% initialize Set1-4 from colorbrewer (we're comparing 4 classes),
+\pgfplotsset{compat = 1.15, cycle list/Set1-8} 
+% Tikz is loaded automatically by pgfplots
+%\usetikzlibrary{pgfplots.statistics, pgfplots.colorbrewer} 
+% provides \pgfplotstabletranspose
+\usepackage{pgfplotstable}
+
+
+
+
+
+%\usepackage{fontspec}
+%\setmainfont[
+%BoldFont={Arial Bold},
+%ItalicFont={Arial Italic},
+%BoldItalicFont={Arial Bold Italic}
+%]{Arial}
+
+%\AtBeginEnvironment{tikzpicture}{\sansmath}
+%\AtEndEnvironment{tikzpicture}{\unsansmath}
+
+% # user-study-sync-overhead-context-tx-v2.txt
+%\pgfplotstableread{
+%0   0
+%1000   0.1
+%5000   0.8
+%10000   0.95
+%20000   1
+%}{\fakedata}
+
+\makeatletter
+\pgfplotsset{
+my filter/.style args={every#1between#2and#3}{%
+/pgfplots/x filter/.append code={%
+\ifnum\coordindex<#2%
+  % Nothing
+\else% Did we pass #3?
+  \ifnum\coordindex>#3%
+    %Nothing
+  \else% Ok filter is on, don't disturb \pgfmathresult for convenience
+    \pgfmathsetmacro\temp{int(mod(\coordindex,#1))}%
+    \ifnum0=\temp\relax% Are we on the nth point?
+      % Yes do nothing let it pass
+    \else% discard it
+      \let\pgfmathresult\pgfutil@empty
+    \fi%
+  \fi%
+\fi%
+}}}
+\makeatother
+
+
+
+
+
+\makeatletter
+\pgfplotsset{
+	boxplot prepared from table/.code={
+		\def\tikz@plot@handler{\pgfplotsplothandlerboxplotprepared}%
+		\pgfplotsset{
+			/pgfplots/boxplot prepared from table/.cd,
+			#1,
+		}
+	},
+	/pgfplots/boxplot prepared from table/.cd,
+	table/.code={\pgfplotstablecopy{#1}\to\boxplot@datatable},
+	row/.initial=0,
+	make style readable from table/.style={
+		#1/.code={
+			\pgfplotstablegetelem{\pgfkeysvalueof{/pgfplots/boxplot prepared from table/row}}{##1}\of\boxplot@datatable
+			\pgfplotsset{boxplot/#1/.expand once={\pgfplotsretval}}
+		}
+	},
+	make style readable from table=lower whisker,
+	make style readable from table=upper whisker,
+	make style readable from table=lower quartile,
+	make style readable from table=upper quartile,
+	make style readable from table=median,
+	make style readable from table=lower notch,
+	make style readable from table=upper notch,
+}
+\makeatother
+
+
+%\pgfplotsset{
+%    compat=newest,
+%    legend image code/.code={
+%        \draw[mark repeat=2,mark phase=2]
+%        plot coordinates {
+%            (0cm,0cm)
+%            (0.15cm,0cm)        %% default is (0.3cm,0cm)
+%            (0.3cm,0cm)         %% default is (0.6cm,0cm)
+%        };%
+%    }
+%}
+
+%\definecolor{myblue}{HTML}{0070C0}
+%\definecolor{myred}{HTML}{C00000}
+%\definecolor{mypurple}{HTML}{7030A0}
+%\definecolor{mygreen}{HTML}{00B050}
+
+\definecolor{myred}{HTML}{c82423}%C00000}
+\definecolor{mypurple}{HTML}{7030A0}
+\definecolor{myblue}{HTML}{0070C0}
+\definecolor{myblue2}{HTML}{0431FF}
+\definecolor{myblue0}{HTML}{2878b5}%{0000FF}
+\definecolor{mygreen}{HTML}{00B050}
+\definecolor{mygray}{HTML}{A6A6A6}
+\definecolor{mycyan}{RGB}{146,197,222}
+
+
+\pgfplotstableread{
+	lw lq med  uq uw
+8.266666667	22.54166667	50.53333333	80.2	99.63333333
+}\datatablea
+
+\pgfplotstableread{
+	lw lq med  uq uw
+35.46206897	65.79310345	108.5344828	143.0689655	167.7241379
+}\datatableb
+
+\pgfplotstableread{
+	lw lq med  uq uw
+11.26923077	18.65384615	44.36538462	67.67307692	95.06153846
+}\datatablec
+
+\pgfplotstableread{
+	lw lq med  uq uw
+103.1269231	136.7307692	177.9230769	199.5	219.8076923
+}\datatabled
+
+\pgfplotstableread{
+	x y
+0 0.066666667
+0 5.235
+0 107.7316667
+0 208.7666667
+}\outlierdatatablea
+
+\pgfplotstableread{
+	x y
+0 0.689655172
+0 22.27586207
+0 177.5172414
+0 222.2758621
+}\outlierdatatableb
+
+\pgfplotstableread{
+	x y
+0 0.076923077
+0 7.25
+0 103.5423077
+0 226.7692308
+}\outlierdatatablec
+
+\pgfplotstableread{
+	x y
+0 2
+0 72.89807692
+0 224.3076923
+0 239.2692308
+}\outlierdatatabled
+
+\begin{document}
+
+%\begin{tikzpicture}[font=\sffamily]
+\begin{tikzpicture}
+	
+\begin{axis}[
+    %ymode = log,
+    boxplot/draw direction=y,
+    xmax    = 4.5,
+    xmin    = 0.5,
+    ymax    = 270,%12.5,
+    ymin    =  0,
+    width   =  4 cm,
+    height  =  3 cm, % 0.9in % 5cm for 1.8in --> 3.6cm for 1.3in (5 * 1.3/1.8 = 3.6)
+    axis x,
+    %axis y line*=left,
+    xtick align = inside,
+    tick label style={/pgf/number format/assume math mode=true},
+    scale only axis = true,
+%    major grid style={line width=.2pt,draw=gray!50},
+%    minor tick num=4,
+    %ytick = {2, 6, 10, 14, 18},
+    xtick = {1, 2, 3, 4},
+    xticklabels = {w/, w/o, w/, w/o},
+    %yticklabels = {0m, 30m, 60m, 90m, 120m},
+%
+    ytick = {0, 50, 100, 150, 200, 250},
+    yticklabels = {0, 50, 100, 150, 200, 250},
+    ymajorgrids=true,
+%   
+    yticklabel style = {
+    %font=\normalsize,
+    xshift = 1.25mm,
+    yshift =-0.5mm,
+    },
+  xticklabel style={
+        %font=\small,
+        align=center,
+        xshift= 0pt,
+        yshift = 3pt,
+    },
+    boxplot/variable width,
+    boxplot/box extend=0.7,
+    % % xticklabel pos=right,
+    % xtick pos = left,
+    % ytick pos = left,
+    % % yticklabel pos=right,
+    % % enlargelimits=0.15,
+    ylabel={\# RB},
+    ylabel style={
+        %font=\small,
+        align=center,
+        textwidth=2.15cm,
+        yshift =  -7pt,
+        xshift =  -5pt,
+    },
+    xlabel={},
+    %xlabel={BW \small{(MHz)}},
+    xlabel style={
+        %font=\small,
+        % at={(current axis.north west)},
+        % rotate=-90,
+        xshift= -2pt,
+        yshift = 2mm,
+    },
+    legend style={
+	 at      = {(0.5, 1)},
+%        legend entries = {Default runs, Customized runs},
+        font    = \small, % \normalsize,
+        fill    = none,
+        draw    = none,
+	anchor  = north,
+        legend cell align   = left,
+        legend columns      = 2,
+    },
+        cycle list={{myred},{myblue}},
+ ]
+ 
+
+%\addplot [black!100!white,fill=black!100!white] coordinates {
+%% \addplot [black!20!black,fill=black!50!white] coordinates {
+%(1930,50e6) (1940,33e6)
+%(1950,40e6) (1960,50e6) (1970,70e6)
+%};
+%\addplot [black!30!white,fill=black!30!white] coordinates {
+%(1930,38e6) (1940,42e6)
+%(1950,43e6) (1960,45e6) (1970,65e6)
+%};
+
+\pgfplotstablegetrowsof{\datatablea}
+\pgfmathtruncatemacro\TotalRows{\pgfplotsretval-1}
+\pgfplotsinvokeforeach{0,...,\TotalRows}
+{
+	\addplot+[
+	boxplot prepared from table={
+		table=\datatablea,
+		row=#1,
+		lower whisker=lw,
+		upper whisker=uw,
+		lower quartile=lq,
+		upper quartile=uq,
+		median=med,
+	},
+	boxplot prepared={
+		draw position=#1 + 1,
+		every box/.style={thick,myred,solid},
+		every whisker/.style={thick,myred,solid},
+		every median/.style={very thick,myred,solid},},
+		fill,fill opacity=0.3,
+		area legend
+	]
+coordinates {};
+add legend entry 
+}
+
+\pgfplotstablegetrowsof{\datatableb}
+\pgfmathtruncatemacro\TotalRows{\pgfplotsretval-1}
+\pgfplotsinvokeforeach{0,...,\TotalRows}
+{
+	\addplot+[
+	boxplot prepared from table={
+		table=\datatableb,
+		row=#1,
+		lower whisker=lw,
+		upper whisker=uw,
+		lower quartile=lq,
+		upper quartile=uq,
+		median=med,
+	},
+	boxplot prepared={
+		draw position=#1 + 2,
+	every box/.style={thick,myblue,solid},
+	every whisker/.style={thick,myblue,solid},
+	every median/.style={very thick,myblue,solid},},
+	fill,fill opacity=0.3,
+	area legend
+]
+coordinates {};
+add legend entry 
+}
+
+\pgfplotstablegetrowsof{\datatablec}
+\pgfmathtruncatemacro\TotalRows{\pgfplotsretval-1}
+\pgfplotsinvokeforeach{0,...,\TotalRows}
+{
+	\addplot+[
+	boxplot prepared from table={
+		table=\datatablec,
+		row=#1,
+		lower whisker=lw,
+		upper whisker=uw,
+		lower quartile=lq,
+		upper quartile=uq,
+		median=med,
+	},
+	boxplot prepared={
+		draw position=#1 + 3,
+		every box/.style={thick,myred,solid},
+		every whisker/.style={thick,myred,solid},
+		every median/.style={very thick,myred,solid},},
+		fill,fill opacity=0.3,
+		area legend
+	]
+coordinates {};
+add legend entry 
+}
+
+\pgfplotstablegetrowsof{\datatabled}
+\pgfmathtruncatemacro\TotalRows{\pgfplotsretval-1}
+\pgfplotsinvokeforeach{0,...,\TotalRows}
+{
+	\addplot+[
+	boxplot prepared from table={
+		table=\datatabled,
+		row=#1,
+		lower whisker=lw,
+		upper whisker=uw,
+		lower quartile=lq,
+		upper quartile=uq,
+		median=med,
+	},
+	boxplot prepared={
+		draw position=#1 + 4,
+	every box/.style={thick,myblue,solid},
+	every whisker/.style={thick,myblue,solid},
+	every median/.style={very thick,myblue,solid},},
+	fill,fill opacity=0.3,
+	area legend
+]
+coordinates {};
+add legend entry 
+}
+
+% outlier 
+%\if 0
+\addplot[only marks,draw=myred,fill=white,mark=*,mark size=1pt,fill opacity=0.2] table[x expr=(\thisrow{x})+1,y=y] \outlierdatatablea;
+\addplot[only marks,draw=myblue,fill=white,mark=*,mark size=1pt,fill opacity=0.2] table[x expr=(\thisrow{x})+2,y=y] \outlierdatatableb;
+\addplot[only marks,draw=myred,fill=white,mark=*,mark size=1pt,fill opacity=0.2] table[x expr=(\thisrow{x})+3,y=y] \outlierdatatablec;
+\addplot[only marks,draw=myblue,fill=white,mark=*,mark size=1pt,fill opacity=0.2] table[x expr=(\thisrow{x})+4,y=y] \outlierdatatabled;
+%\addplot[only marks,draw=gray,fill=white,mark=*,mark size=1pt,fill opacity=0.2] table[x=y,y expr=(\thisrow{x} - 1)*4+1] \outlierdatatablec;
+%\fi 
+
+\addplot+[mark=none, densely dashed,gray,line width=0.5pt] coordinates {(2.5,0) (2.5,300)};
+\node[font=\small]at (axis cs: 1.5, 250) {\textbf{AT\&T}};
+\node[font=\small]at (axis cs: 3.5, 250) {\textbf{Verizon}};
+
+\end{axis}
+
+
+
+\end{tikzpicture}
+
+\end{document}
+
